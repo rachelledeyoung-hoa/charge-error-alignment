@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charge Creation Error — Alignment Exercise</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 680px; margin: 0 auto; }
+  .page-header { margin-bottom: 2rem; }
+  .page-header h1 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .page-header p { font-size: 15px; color: #555; line-height: 1.5; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: #e8f5f0; color: #1a7a5e; margin-bottom: 10px; letter-spacing: 0.04em; }
+  .progress-label { font-size: 13px; color: #777; margin-bottom: 6px; }
+  .progress-bar-bg { height: 5px; background: #e0e0e0; border-radius: 3px; margin-bottom: 1.5rem; }
+  .progress-bar-fill { height: 5px; background: #1D9E75; border-radius: 3px; transition: width 0.4s ease; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 14px; padding: 1.5rem; margin-bottom: 1rem; }
+  .case-label { font-size: 11px; font-weight: 600; color: #aaa; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+  .context-text { font-size: 14px; color: #444; line-height: 1.65; margin-bottom: 16px; }
+  .charge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.25rem; }
+  .charge-field { background: #f7f7f5; border-radius: 8px; padding: 10px 12px; }
+  .charge-field .lbl { font-size: 11px; color: #aaa; margin-bottom: 3px; font-weight: 500; }
+  .charge-field .val { font-size: 13px; color: #1a1a1a; font-weight: 600; word-break: break-word; line-height: 1.4; }
+  .question { font-size: 15px; font-weight: 600; color: #1a1a1a; margin: 1rem 0 6px; }
+  .select-note { font-size: 12px; color: #888; margin-bottom: 12px; font-style: italic; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn { background: #fff; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 11px 14px; font-size: 14px; color: #1a1a1a; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 12px; transition: background 0.12s, border-color 0.12s; font-family: inherit; line-height: 1.4; }
+  .opt-btn:hover:not(.locked) { background: #f7f7f5; border-color: #ccc; }
+  .opt-btn.selected { border-color: #378ADD; background: #eef5fd; color: #0c3d6b; }
+  .opt-btn.correct-sel { border-color: #3a8f3a; background: #eaf5e8; color: #1a4d1a; }
+  .opt-btn.wrong-sel { border-color: #c0392b; background: #fdf0ee; color: #6b1a1a; }
+  .opt-btn.missed { border-color: #3a8f3a; background: #eaf5e8; color: #1a4d1a; }
+  .opt-btn.locked { pointer-events: none; opacity: 0.45; }
+  .opt-btn.locked.missed { opacity: 1; }
+  .checkbox { width: 18px; height: 18px; border: 2px solid #ccc; border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; transition: background 0.12s, border-color 0.12s; }
+  .checkbox.on { background: #378ADD; border-color: #378ADD; color: #fff; }
+  .checkbox.green { background: #3a8f3a; border-color: #3a8f3a; color: #fff; }
+  .checkbox.red { background: #c0392b; border-color: #c0392b; color: #fff; }
+  .check-btn { margin-top: 14px; background: #1D9E75; color: #fff; border: none; border-radius: 9px; padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .check-btn:hover { background: #178a64; }
+  .check-btn:disabled { background: #b0d6c8; cursor: default; }
+  .feedback { margin-top: 14px; padding: 12px 15px; border-radius: 10px; font-size: 13px; line-height: 1.65; }
+  .feedback.correct { background: #eaf5e8; border: 1px solid #3a8f3a; color: #1a4d1a; }
+  .feedback.wrong { background: #fdf0ee; border: 1px solid #c0392b; color: #6b1a1a; }
+  .feedback p { margin-bottom: 4px; }
+  .tip-box { margin-top: 10px; background: #fdf6e8; border: 1px solid #e5a700; border-radius: 10px; padding: 11px 14px; font-size: 13px; color: #5a3e00; line-height: 1.55; }
+  .nav-row { display: flex; gap: 10px; align-items: center; margin-top: 1rem; }
+  .nav-btn { background: #fff; border: 1.5px solid #e0e0e0; border-radius: 9px; padding: 9px 20px; font-size: 14px; color: #1a1a1a; cursor: pointer; font-family: inherit; font-weight: 500; transition: background 0.12s; }
+  .nav-btn:hover { background: #f5f5f3; }
+  .nav-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .nav-btn.primary:hover { background: #178a64; }
+  .spacer { flex: 1; }
+  .name-screen { text-align: center; padding: 2rem 0; }
+  .name-screen h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .name-screen p { font-size: 14px; color: #555; margin-bottom: 1.5rem; }
+  .name-input { width: 100%; max-width: 360px; padding: 12px 16px; font-size: 15px; border: 1.5px solid #e0e0e0; border-radius: 10px; font-family: inherit; outline: none; transition: border-color 0.15s; }
+  .name-input:focus { border-color: #1D9E75; }
+  .start-btn { margin-top: 12px; display: block; width: 100%; max-width: 360px; margin-left: auto; margin-right: auto; background: #1D9E75; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .start-btn:hover { background: #178a64; }
+  .start-btn:disabled { background: #b0d6c8; cursor: default; }
+  .results-header { margin-bottom: 1.5rem; }
+  .results-header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .results-header p { font-size: 14px; color: #555; }
+  .score-top { text-align: center; padding: 1.5rem 0 1rem; }
+  .score-big { font-size: 52px; font-weight: 700; }
+  .score-sub { font-size: 14px; color: #777; margin-top: 4px; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin: 1.25rem 0; }
+  .stat-box { background: #f7f7f5; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-box .sl { font-size: 11px; color: #aaa; margin-bottom: 4px; }
+  .stat-box .sv { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+  .review-section h3 { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 12px; }
+  .review-item { border-left: 3px solid #c0392b; padding-left: 12px; margin-bottom: 14px; }
+  .review-item .ri-ctx { font-size: 12px; color: #aaa; margin-bottom: 3px; }
+  .review-item .ri-tip { font-size: 13px; color: #555; line-height: 1.55; }
+  .result-btns { display: flex; gap: 10px; margin-top: 1.75rem; justify-content: center; flex-wrap: wrap; }
+  .all-correct { font-size: 14px; color: #1a7a5e; text-align: center; padding: 1rem 0; font-weight: 500; }
+  .submit-notice { font-size: 12px; color: #aaa; text-align: center; margin-top: 12px; }
+  @media (max-width: 480px) { .charge-grid { grid-template-columns: 1fr; } .stat-row { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="app"></div>
+</div>
+<script>
+const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSeHFAaiOtm3tuWDnaeVa9wgv27vRdj5XxJusxSqh7r_jfVeTw/formResponse";
+const ENTRY_NAME     = "entry.1866275480";
+const ENTRY_SCORE    = "entry.1151772101";
+const ENTRY_MISSED   = "entry.1888078042";
+const ENTRY_TIME     = "entry.1036460247";
+
+const cases = [
+  { context: "A dues payment was made in December for $1,200. The charge evidence reflects that the dues payment has not been made yet, but the HOA portal shows that the payment has been made, and that monthly dues are $110.", fields: { "Charge type": "Dues", "Sub-category": "Monthly Dues", "Memo": "Monthly Dues: 01/01/2026–01/31/2026", "Amount": "$1,200", "Status": "Complete" }, question: "Select all errors that apply to this charge.", options: ["Incorrect sub-category", "Incorrect memo format", "Incorrect amount", "No error"], correct: [0, 1, 2], multi: true, explanation: "This should be a dues increase charge for $120 — since the $1,200 payment has already been posted to the HOA portal, the amount on this charge is wrong. The sub-category should be Dues Increase (not Monthly Dues), and the correct memo format is: Dues Increase: 01/01/2026–12/31/2026. All three errors should be logged separately for metric accuracy.", tip: "When a payment is already reflected in the HOA portal, always cross-reference the portal amount against the charge amount before approving. A mismatch is often a signal that the charge type and format are also wrong." },
+  { context: "A Tenant Registration Fee was posted to the HOA portal on 12/1/2025 for $500, and the charge is pending customer approval. A dues payment was made in late December for $1,200, but the annualized dues total is $1,320, leaving a $620 balance on the account. On January 1st a $25 late fee was posted to the account, and on February 1st a $50 late fee was posted to the account.", fields: { "Charge type": "Fees & Fines", "Sub-category": "Late Fee", "Memo": "Late Fee - Assessment: 01/01/2026–02/28/2023 - Dues Increase", "Amount": "$75", "Status": "MS Paid Fee" }, question: "Select all errors that apply to this charge.", options: ["Incorrect memo format", "Incorrect status", "Incorrect amount", "No error"], correct: [0, 1], multi: true, explanation: "Since the Special Assessment (Tenant Registration Fee) was the first charge to make the account delinquent, the memo should read: Late Fee - Assessment: 02/01/2026–02/28/2026 - Tenant Registration. Additionally, since the fees are associated with the special assessment, they would not be MS Paid — the status should be Complete.", tip: "The memo must reference the charge that triggered the delinquency, not the most recent charge type. Trace back to the first charge that caused the account to go past due." },
+  { context: "A landscaping violation fine was assessed on January 3rd for $50, and a parking violation fine was assessed on January 4th for $100.", fields: { "Charge type": "Fees & Fines", "Sub-category": "Violation Fine", "Memo": "Violation Fine: 01/03/2026–01/04/2026", "Amount": "$150", "Status": "Complete" }, question: "Select all errors that apply to this charge.", options: ["Incorrect status", "Incorrect memo format", "Incorrect amount", "No error"], correct: [1, 2], multi: true, explanation: "Since these are different violations, separate charges should be created for each. The memos should read:\n• ($50) Violation Fine: 01/03/2026–02/02/2026 - Landscaping\n• ($100) Violation Fine: 01/04/2026–02/03/2026 - Parking\nCombining them creates both a memo error and an incorrect combined amount on a single charge.", tip: "Each individual violation should have its own charge with its own memo and date range. Never combine two separate violation types into a single charge, even if they occur on adjacent days." },
+  { context: "An annual dues payment was made in February for $700 on behalf of EVG. Dues increased to $720 per year, and the due date was 01/01/2026. On January 31st, a late fee of $25 was assessed.", fields: { "Charge type": "Fees & Fines", "Sub-category": "Late Fee", "Memo": "Late Fee - Assessment: 01/31/2026–02/28/2026 - Dues Increase", "Amount": "$45", "Status": "Complete" }, question: "Select all errors that apply to this charge.", options: ["Incorrect status", "Incorrect memo format", "Incorrect amount", "No error"], correct: [2], multi: false, explanation: "The dues increase and late fee should be separate charges. The late fee charge amount should be $25, not $45. The $45 appears to bundle the late fee with another component that belongs on its own charge.", tip: "Always check whether an amount reflects a single fee type. If a late fee charge amount doesn't match the expected late fee rate, it may be incorrectly combining two separate charges." },
+  { context: "A duplicate payment was sent to an HOA, and the customer (FKH) requested a refund. The HOA returned the funds and posted a return check fee of $25 to the account on March 3rd.", fields: { "Charge type": "Fees & Fines", "Sub-category": "Admin Fee", "Memo": "Admin Fee: 03/03/2026–03/03/2026", "Amount": "$25", "Status": "MS Paid" }, question: "Select all errors that apply to this charge.", options: ["Incorrect memo format", "Incorrect status", "Incorrect amount", "No error"], correct: [0], multi: false, explanation: "The correct memo format should be: Admin Fee: 03/03/2026–04/02/2026 - Returned Check Fee. The memo needs a 30-day range from the assessment date and should specify the fee reason. The amount and status are correct.", tip: "Admin fee memos always need a 30-day forward range from the assessment date, plus a descriptor for the fee reason. A same-day start and end date is a reliable signal the memo format is wrong." }
+];
+
+let auditorName = '';
+let current = 0;
+let selections = cases.map(() => []);
+let submitted = cases.map(() => false);
+let view = 'name';
+let startTime = null;
+
+function isCorrect(idx) {
+  return selections[idx].slice().sort().join(',') === cases[idx].correct.slice().sort().join(',');
+}
+
+function startExercise() {
+  const input = document.getElementById('nameInput');
+  if (!input || !input.value.trim()) return;
+  auditorName = input.value.trim();
+  startTime = Date.now();
+  view = 'quiz';
+  render();
+}
+
+function toggleOption(i) {
+  if (submitted[current]) return;
+  const c = cases[current];
+  if (!c.multi) { selections[current] = [i]; }
+  else { const s = selections[current]; const p = s.indexOf(i); if (p === -1) s.push(i); else s.splice(p, 1); }
+  render();
+}
+
+function submit() {
+  if (!selections[current].length) return;
+  submitted[current] = true;
+  render();
+}
+
+function go(n) { current = n; render(); }
+
+function showResults() {
+  view = 'results';
+  submitToGoogleForm();
+  render();
+}
+
+function formatTime(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function submitToGoogleForm() {
+  const correctCount = cases.filter((_, i) => isCorrect(i)).length;
+  const score = `${correctCount}/${cases.length} (${Math.round((correctCount/cases.length)*100)}%)`;
+  const missed = cases.filter((_, i) => !isCorrect(i)).map((_, i) => `Scenario ${i+1}`);
+  const missedStr = missed.length ? missed.join(', ') : 'None';
+  const elapsed = startTime ? formatTime(Date.now() - startTime) : 'N/A';
+
+  const params = new URLSearchParams();
+  params.append(ENTRY_NAME, auditorName);
+  params.append(ENTRY_SCORE, score);
+  params.append(ENTRY_MISSED, missedStr);
+  params.append(ENTRY_TIME, elapsed);
+
+  // Submit via hidden iframe to avoid CORS/redirect issues
+  let iframe = document.getElementById('submit-iframe');
+  if (!iframe) {
+    iframe = document.createElement('iframe');
+    iframe.id = 'submit-iframe';
+    iframe.name = 'submit-iframe';
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+  }
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = FORM_ACTION;
+  form.target = 'submit-iframe';
+  params.forEach((val, key) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = key;
+    input.value = val;
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+}
+
+function restart() {
+  selections = cases.map(() => []);
+  submitted = cases.map(() => false);
+  auditorName = '';
+  startTime = null;
+  current = 0;
+  view = 'name';
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (view === 'name') { renderName(app); return; }
+  if (view === 'results') { renderResults(app); return; }
+
+  const c = cases[current];
+  const done = submitted[current];
+  const ok = done && isCorrect(current);
+  const sel = selections[current];
+  const pct = Math.round((current / cases.length) * 100);
+
+  const opts = c.options.map((opt, i) => {
+    const isSel = sel.includes(i), isAns = c.correct.includes(i);
+    let cls = 'opt-btn', cbCls = 'checkbox', mark = '';
+    if (!done) { if (isSel) { cls += ' selected'; cbCls += ' on'; mark = '✓'; } }
+    else {
+      if (isSel && isAns) { cls += ' correct-sel'; cbCls += ' green'; mark = '✓'; }
+      else if (isSel) { cls += ' wrong-sel'; cbCls += ' red'; mark = '✗'; }
+      else if (isAns) { cls += ' missed'; cbCls += ' green'; mark = '✓'; }
+      else { cls += ' locked'; }
+    }
+    return `<button class="${cls}" onclick="toggleOption(${i})"><span class="${cbCls}">${mark}</span>${opt}</button>`;
+  }).join('');
+
+  let fb = '';
+  if (done) {
+    const lines = c.explanation.split('\n').map(l => l.trim()).filter(Boolean).map(l => `<p>${l}</p>`).join('');
+    fb = `<div class="feedback ${ok ? 'correct' : 'wrong'}"><strong>${ok ? '✓ Correct.' : '✗ Not quite.'}</strong> ${lines}</div><div class="tip-box">💡 <strong>Auditor tip:</strong> ${c.tip}</div>`;
+  }
+
+  const fields = Object.entries(c.fields).map(([k,v]) =>
+    `<div class="charge-field"><div class="lbl">${k}</div><div class="val">${v}</div></div>`
+  ).join('');
+
+  app.innerHTML = `
+    <div class="page-header">
+      <span class="badge">Alignment Exercise</span>
+      <h1>Charge creation error review</h1>
+      <p>Completing as: <strong>${auditorName}</strong></p>
+    </div>
+    <div class="progress-label">Scenario ${current + 1} of ${cases.length}</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    <div class="card">
+      <div class="case-label">Scenario ${current + 1}</div>
+      <p class="context-text">${c.context}</p>
+      <div class="charge-grid">${fields}</div>
+      <p class="question">${c.question}</p>
+      <p class="select-note">${c.multi ? 'Select all that apply.' : 'Select one answer.'}</p>
+      <div class="options">${opts}</div>
+      ${!done ? `<button class="check-btn" onclick="submit()" ${sel.length ? '' : 'disabled'}>Check answer</button>` : ''}
+      ${fb}
+    </div>
+    <div class="nav-row">
+      ${current > 0 ? `<button class="nav-btn" onclick="go(${current-1})">← Previous</button>` : '<span></span>'}
+      <span class="spacer"></span>
+      ${done && current < cases.length - 1 ? `<button class="nav-btn primary" onclick="go(${current+1})">Next →</button>` : ''}
+      ${done && current === cases.length - 1 ? `<button class="nav-btn primary" onclick="showResults()">See results →</button>` : ''}
+    </div>`;
+}
+
+function renderName(app) {
+  app.innerHTML = `
+    <div class="page-header">
+      <span class="badge">Alignment Exercise</span>
+      <h1>Charge creation error review</h1>
+      <p>Review each charge scenario and identify all errors present. Your results will be recorded automatically when you finish.</p>
+    </div>
+    <div class="card">
+      <div class="name-screen">
+        <h2>Before you begin</h2>
+        <p>Enter your name or email so your results can be tracked.</p>
+        <input id="nameInput" class="name-input" type="text" placeholder="Your name or email" oninput="document.getElementById('startBtn').disabled = !this.value.trim()" onkeydown="if(event.key==='Enter') startExercise()" />
+        <button id="startBtn" class="start-btn" onclick="startExercise()" disabled>Start exercise →</button>
+      </div>
+    </div>`;
+}
+
+function renderResults(app) {
+  const n = cases.filter((_, i) => isCorrect(i)).length;
+  const pct = Math.round((n / cases.length) * 100);
+  const color = pct >= 80 ? '#1D9E75' : pct >= 60 ? '#c07800' : '#c0392b';
+  const msg = pct >= 80 ? 'Strong calibration — your error detection aligns with audit standards.' :
+              pct >= 60 ? 'Good foundation. Review the missed scenarios before your next audit session.' :
+              'Review the error category guide with your team lead before auditing independently.';
+  const missed = cases.filter((_, i) => !isCorrect(i));
+  const elapsed = startTime ? formatTime(Date.now() - startTime) : 'N/A';
+
+  app.innerHTML = `
+    <div class="results-header">
+      <span class="badge">Results</span>
+      <h1>Your alignment score</h1>
+      <p>${msg}</p>
+    </div>
+    <div class="card">
+      <div class="score-top">
+        <div class="score-big" style="color:${color}">${n}/${cases.length}</div>
+        <div class="score-sub">${pct}% correct</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="sl">Auditor</div><div class="sv" style="font-size:13px">${auditorName}</div></div>
+        <div class="stat-box"><div class="sl">Correct</div><div class="sv">${n}</div></div>
+        <div class="stat-box"><div class="sl">Missed</div><div class="sv">${cases.length - n}</div></div>
+        <div class="stat-box"><div class="sl">Time</div><div class="sv" style="font-size:14px">${elapsed}</div></div>
+      </div>
+      ${missed.length ? `
+        <div class="review-section">
+          <h3>Review these scenarios:</h3>
+          ${missed.map(c => `<div class="review-item"><div class="ri-ctx">${c.context.substring(0, 70)}…</div><div class="ri-tip">💡 ${c.tip}</div></div>`).join('')}
+        </div>` :
+        `<p class="all-correct">All scenarios answered correctly — fully calibrated!</p>`}
+      <div class="result-btns">
+        <button class="nav-btn" onclick="restart()">Retake exercise</button>
+      </div>
+      <p class="submit-notice">✓ Your results have been recorded automatically.</p>
+    </div>`;
+}
+
+render();
+</script>
+<iframe id="submit-iframe" name="submit-iframe" style="display:none"></iframe>
+</body>
+</html>
